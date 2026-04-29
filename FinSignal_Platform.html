@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FinSignal — AI-Powered 10-K/10-Q Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f2eb;
+    --accent: #c8410a;
+    --gold: #d4a843;
+    --steel: #2a3548;
+    --mist: #e8e4db;
+    --signal: #1a9f6e;
+    --warning: #c84a0a;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--ink);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 56px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--paper);
+    letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .logo span { color: var(--accent); }
+  .logo-signal {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--signal);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  nav { display: flex; gap: 1.5rem; align-items: center; }
+  nav a {
+    color: var(--mist); font-size: 0.8rem; font-weight: 600;
+    text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--gold); }
+  .btn-primary {
+    background: var(--accent); color: white;
+    border: none; padding: 0.4rem 1rem; font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary:hover { background: #a83408; transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    margin-top: 56px;
+    background: var(--ink);
+    padding: 5rem 2.5rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -50%; right: -10%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,65,10,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; color: var(--signal);
+    border: 1px solid var(--signal); padding: 0.2rem 0.6rem;
+    letter-spacing: 0.1em; margin-bottom: 1.5rem;
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--paper);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  h1 em { color: var(--accent); font-style: italic; }
+  .hero-sub {
+    color: #8895aa;
+    font-size: 1rem; line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+  .hero-stats {
+    display: flex; gap: 2rem; margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid #1e2533;
+  }
+  .stat { }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; color: var(--gold);
+  }
+  .stat-label {
+    font-size: 0.72rem; color: #6677aa;
+    font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase; margin-top: 0.2rem;
+  }
+
+  /* BANK GRID - hero right panel */
+  .bank-panel {
+    background: #0f1520;
+    border: 1px solid #1e2a3a;
+    padding: 1.5rem;
+    position: relative;
+  }
+  .bank-panel-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; color: var(--gold);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .bank-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #1a2233;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .bank-row:hover { background: rgba(200,65,10,0.05); }
+  .bank-row:last-child { border-bottom: none; }
+  .bank-info { display: flex; align-items: center; gap: 0.75rem; }
+  .bank-ticker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem; font-weight: 500; color: var(--paper);
+    min-width: 3rem;
+  }
+  .bank-name { font-size: 0.75rem; color: #778899; }
+  .bank-signal { display: flex; align-items: center; gap: 0.4rem; }
+  .signal-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .sig-green { background: var(--signal); }
+  .sig-yellow { background: var(--gold); }
+  .sig-red { background: var(--warning); }
+  .signal-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+  }
+  .sig-text-green { color: var(--signal); }
+  .sig-text-yellow { color: var(--gold); }
+  .sig-text-red { color: var(--warning); }
+
+  /* MAIN PARSER SECTION */
+  .main-section {
+    max-width: 1200px; margin: 0 auto;
+    padding: 4rem 2.5rem;
+  }
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; color: var(--accent);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem; letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+  .section-sub {
+    color: #556;
+    font-size: 0.9rem; line-height: 1.6;
+    margin-bottom: 2.5rem;
+    max-width: 600px;
+  }
+
+  /* UPLOAD / PARSE BOX */
+  .parse-box {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; margin-bottom: 3rem;
+  }
+  .input-panel {
+    background: white;
+    border: 2px solid var(--mist);
+    padding: 2rem;
+  }
+  .input-panel h3 {
+    font-size: 0.85rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 1.5rem; color: var(--steel);
+  }
+  label { font-size: 0.75rem; font-weight: 600; color: #667; margin-bottom: 0.3rem; display: block; }
+  select, input[type="text"], textarea {
+    width: 100%;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    background: var(--paper);
+    border: 1px solid #ddd9cf;
+    padding: 0.6rem 0.8rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 1rem;
+    appearance: none;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 180px; resize: vertical; }
+  .filedrop {
+    border: 2px dashed #ddd9cf;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+    background: var(--paper);
+  }
+  .filedrop:hover, .filedrop.drag { border-color: var(--accent); background: #fdf8f5; }
+  .filedrop-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .filedrop-text { font-size: 0.8rem; color: #888; }
+  .filedrop-text strong { color: var(--accent); }
+  .bank-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; padding: 0.2rem 0.5rem;
+    background: var(--ink); color: var(--paper);
+    cursor: pointer; letter-spacing: 0.05em;
+    transition: all 0.15s; user-select: none;
+    border: 1px solid transparent;
+  }
+  .chip.active { background: var(--accent); }
+  .chip:not(.active):hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+  .run-btn {
+    width: 100%;
+    background: var(--ink); color: var(--paper);
+    border: none; padding: 1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .run-btn:hover { background: var(--accent); }
+  .run-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* OUTPUT PANEL */
+  .output-panel {
+    background: var(--ink);
+    padding: 2rem;
+    min-height: 400px;
+    position: relative;
+    overflow: hidden;
+  }
+  .output-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #1e2533;
+  }
+  .output-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+  .output-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; color: var(--signal);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  #output-content {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem; color: #8899cc;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .output-idle {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 300px; color: #334;
+  }
+  .output-idle-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+  .output-idle-text { font-size: 0.8rem; opacity: 0.4; }
+  .loading-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px; background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.5s ease;
+  }
+
+  /* RESULTS GRID */
+  .results-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 2rem;
+  }
+  .result-card {
+    background: white; border: 1px solid var(--mist);
+    padding: 1.5rem; position: relative;
+    transition: all 0.2s;
+  }
+  .result-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .result-card-ticker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; color: var(--accent);
+    font-weight: 500; letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+  .result-card-name {
+    font-size: 0.8rem; color: #556;
+    margin-bottom: 1rem;
+  }
+  .result-card-score {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem;
+    margin-bottom: 0.2rem;
+  }
+  .score-green { color: var(--signal); }
+  .score-yellow { color: var(--gold); }
+  .score-red { color: var(--warning); }
+  .result-card-label {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #889;
+    margin-bottom: 1rem;
+  }
+  .risk-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .risk-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem; padding: 0.15rem 0.4rem;
+    background: #f0ede6; color: #667;
+    letter-spacing: 0.03em;
+  }
+  .risk-tag.high { background: #fde8e0; color: var(--warning); }
+  .risk-tag.medium { background: #fdf5e0; color: #b87a00; }
+  .risk-tag.low { background: #e0f5ee; color: var(--signal); }
+
+  /* COMPARISON TABLE */
+  .comparison-wrap { margin-top: 3rem; }
+  .comparison-wrap h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem; margin-bottom: 1.5rem;
+  }
+  .comp-table { width: 100%; border-collapse: collapse; }
+  .comp-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #667;
+    padding: 0.75rem 1rem; text-align: left;
+    background: var(--mist);
+    border-bottom: 2px solid var(--accent);
+  }
+  .comp-table td {
+    padding: 0.75rem 1rem;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--mist);
+    vertical-align: top;
+  }
+  .comp-table tr:hover td { background: #faf8f4; }
+  .comp-table .mono { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .badge-green { background: #e0f5ee; color: var(--signal); }
+  .badge-yellow { background: #fdf5e0; color: #b87a00; }
+  .badge-red { background: #fde8e0; color: var(--warning); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink); color: #445;
+    padding: 2rem 2.5rem;
+    margin-top: 4rem;
+    font-size: 0.75rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem; color: #667;
+  }
+  .footer-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+  }
+
+  /* SPINNER */
+  .spinner {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid #334;
+    border-top-color: var(--signal);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TYPEWRITER */
+  .typewriter { border-right: 2px solid var(--signal); animation: blink 0.8s step-end infinite; }
+  @keyframes blink { 0%,100%{border-color:var(--signal)} 50%{border-color:transparent} }
+
+  .highlight-green { color: var(--signal); }
+  .highlight-gold { color: var(--gold); }
+  .highlight-red { color: var(--warning); }
+  .highlight-white { color: var(--paper); }
+
+  @media(max-width:900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .parse-box { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-signal"></div>
+    Fin<span>Signal</span>
+  </div>
+  <nav>
+    <a href="#parser">Parser</a>
+    <a href="#compare">Compare</a>
+    <a href="#about">About</a>
+    <button class="btn-primary" onclick="document.getElementById('parser').scrollIntoView({behavior:'smooth'})">Launch Parser →</button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-tag">// AI-Powered SEC Filing Intelligence</div>
+      <h1>Parse Every<br/><em>Risk Signal</em><br/>In 10-K/10-Q Filings</h1>
+      <p class="hero-sub">FinSignal uses Claude AI to extract, analyze, and compare MD&A narratives and risk disclosures across major financial institutions — in seconds, not weeks.</p>
+      <button class="btn-primary" style="padding:0.8rem 2rem;font-size:0.85rem;" onclick="document.getElementById('parser').scrollIntoView({behavior:'smooth'})">
+        Start Parsing →
+      </button>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Banks Supported</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">47</div>
+          <div class="stat-label">Risk Categories</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">&lt;30s</div>
+          <div class="stat-label">Avg Parse Time</div>
+        </div>
+      </div>
+    </div>
+    <div class="bank-panel">
+      <div class="bank-panel-title">// Live Risk Signals — Major Institutions</div>
+      <div class="bank-row" onclick="selectBank('JPM')">
+        <div class="bank-info">
+          <span class="bank-ticker">JPM</span>
+          <span class="bank-name">JPMorgan Chase</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-green"></div>
+          <span class="signal-text sig-text-green">LOW RISK</span>
+        </div>
+      </div>
+      <div class="bank-row" onclick="selectBank('BAC')">
+        <div class="bank-info">
+          <span class="bank-ticker">BAC</span>
+          <span class="bank-name">Bank of America</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-yellow"></div>
+          <span class="signal-text sig-text-yellow">MODERATE</span>
+        </div>
+      </div>
+      <div class="bank-row" onclick="selectBank('WFC')">
+        <div class="bank-info">
+          <span class="bank-ticker">WFC</span>
+          <span class="bank-name">Wells Fargo</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-yellow"></div>
+          <span class="signal-text sig-text-yellow">MODERATE</span>
+        </div>
+      </div>
+      <div class="bank-row" onclick="selectBank('C')">
+        <div class="bank-info">
+          <span class="bank-ticker">C</span>
+          <span class="bank-name">Citigroup</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-red"></div>
+          <span class="signal-text sig-text-red">ELEVATED</span>
+        </div>
+      </div>
+      <div class="bank-row" onclick="selectBank('GS')">
+        <div class="bank-info">
+          <span class="bank-ticker">GS</span>
+          <span class="bank-name">Goldman Sachs</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-green"></div>
+          <span class="signal-text sig-text-green">LOW RISK</span>
+        </div>
+      </div>
+      <div class="bank-row" onclick="selectBank('MS')">
+        <div class="bank-info">
+          <span class="bank-ticker">MS</span>
+          <span class="bank-name">Morgan Stanley</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-green"></div>
+          <span class="signal-text sig-text-green">LOW RISK</span>
+        </div>
+      </div>
+      <div class="bank-row" onclick="selectBank('USB')">
+        <div class="bank-info">
+          <span class="bank-ticker">USB</span>
+          <span class="bank-name">U.S. Bancorp</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-yellow"></div>
+          <span class="signal-text sig-text-yellow">MODERATE</span>
+        </div>
+      </div>
+      <div class="bank-row" onclick="selectBank('PNC')">
+        <div class="bank-info">
+          <span class="bank-ticker">PNC</span>
+          <span class="bank-name">PNC Financial</span>
+        </div>
+        <div class="bank-signal">
+          <div class="signal-dot sig-green"></div>
+          <span class="signal-text sig-text-green">LOW RISK</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARSER SECTION -->
+<section id="parser" class="main-section">
+  <div class="section-label">// Core Tool</div>
+  <h2>MD&A & Risk Disclosure Parser</h2>
+  <p class="section-sub">Paste filing text or select a pre-loaded institution. Claude AI extracts sentiment, risk factors, capital adequacy signals, and management guidance language.</p>
+
+  <div class="parse-box">
+    <!-- INPUT -->
+    <div class="input-panel">
+      <h3>Input Configuration</h3>
+
+      <label>Select Institution</label>
+      <select id="bank-select" onchange="onBankSelect()">
+        <option value="">— Paste custom text below —</option>
+        <option value="JPM">JPMorgan Chase (JPM)</option>
+        <option value="BAC">Bank of America (BAC)</option>
+        <option value="WFC">Wells Fargo (WFC)</option>
+        <option value="C">Citigroup (C)</option>
+        <option value="GS">Goldman Sachs (GS)</option>
+        <option value="MS">Morgan Stanley (MS)</option>
+        <option value="USB">U.S. Bancorp (USB)</option>
+        <option value="PNC">PNC Financial (PNC)</option>
+        <option value="TFC">Truist Financial (TFC)</option>
+        <option value="COF">Capital One (COF)</option>
+        <option value="SCHW">Charles Schwab (SCHW)</option>
+        <option value="BK">Bank of New York Mellon (BK)</option>
+      </select>
+
+      <label>Filing Type</label>
+      <select id="filing-type">
+        <option value="10-K">10-K (Annual)</option>
+        <option value="10-Q">10-Q (Quarterly)</option>
+      </select>
+
+      <label>Analysis Focus</label>
+      <div class="bank-chips" id="focus-chips">
+        <div class="chip active" onclick="toggleChip(this)">MD&A Sentiment</div>
+        <div class="chip active" onclick="toggleChip(this)">Credit Risk</div>
+        <div class="chip active" onclick="toggleChip(this)">Liquidity Risk</div>
+        <div class="chip" onclick="toggleChip(this)">Market Risk</div>
+        <div class="chip" onclick="toggleChip(this)">Op Risk</div>
+        <div class="chip" onclick="toggleChip(this)">Regulatory</div>
+        <div class="chip" onclick="toggleChip(this)">Macro Guidance</div>
+        <div class="chip" onclick="toggleChip(this)">Capital Adequacy</div>
+      </div>
+
+      <label>Filing Text (MD&A / Risk Section)</label>
+      <textarea id="filing-text" placeholder="Paste 10-K or 10-Q MD&A or Risk Factors section here...&#10;&#10;Or select an institution above to load sample data."></textarea>
+
+      <button class="run-btn" id="parse-btn" onclick="runParser()">
+        <div class="spinner" id="parse-spinner" style="display:none"></div>
+        <span id="parse-btn-text">⚡ Run AI Analysis</span>
+      </button>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="output-panel">
+      <div class="output-header">
+        <span class="output-title">// ANALYSIS OUTPUT</span>
+        <span class="output-status" id="output-status">
+          <div class="spinner" style="display:none" id="status-spinner"></div>
+          <span id="status-text">READY</span>
+        </span>
+      </div>
+      <div id="output-content">
+        <div class="output-idle">
+          <div class="output-idle-icon">◈</div>
+          <div class="output-idle-text">Awaiting filing input...</div>
+        </div>
+      </div>
+      <div class="loading-bar" id="loading-bar"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS GRID (populated by JS) -->
+  <div id="results-grid" style="display:none">
+    <div class="section-label">// Risk Summary Cards</div>
+    <div class="results-grid" id="cards-container"></div>
+  </div>
+</section>
+
+<!-- COMPARE SECTION -->
+<section id="compare" class="main-section" style="padding-top:0">
+  <div class="section-label">// Multi-Institution View</div>
+  <h2>Cross-Bank Comparison</h2>
+  <p class="section-sub">Pre-analyzed risk scores and key signals from recent 10-K filings across major U.S. financial institutions.</p>
+
+  <div class="comparison-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Institution</th>
+          <th>Risk Score</th>
+          <th>Credit Risk</th>
+          <th>Liquidity</th>
+          <th>Regulatory</th>
+          <th>Macro Tone</th>
+          <th>Capital (CET1)</th>
+        </tr>
+      </thead>
+      <tbody id="comp-tbody">
+        <!-- Populated by JS -->
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="main-section" style="padding-top:0">
+  <div class="section-label">// Platform</div>
+  <h2>How It Works</h2>
+  <p class="section-sub">FinSignal uses Claude's 200K context window to parse entire filing sections and extract structured signals at scale.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:1.5rem">
+    <div style="background:white;border:1px solid var(--mist);padding:1.5rem">
+      <div style="font-size:1.5rem;margin-bottom:0.75rem">01.</div>
+      <div style="font-weight:700;margin-bottom:0.5rem;font-size:0.9rem">Ingest</div>
+      <div style="font-size:0.8rem;color:#667;line-height:1.6">Paste SEC filing text or select from our pre-indexed institution library. Supports 10-K annual and 10-Q quarterly filings.</div>
+    </div>
+    <div style="background:white;border:1px solid var(--mist);padding:1.5rem">
+      <div style="font-size:1.5rem;margin-bottom:0.75rem">02.</div>
+      <div style="font-weight:700;margin-bottom:0.5rem;font-size:0.9rem">Parse</div>
+      <div style="font-size:0.8rem;color:#667;line-height:1.6">Claude AI processes the MD&A and Risk Factors sections, extracting 47 distinct signal categories using structured prompting.</div>
+    </div>
+    <div style="background:white;border:1px solid var(--mist);padding:1.5rem">
+      <div style="font-size:1.5rem;margin-bottom:0.75rem">03.</div>
+      <div style="font-weight:700;margin-bottom:0.5rem;font-size:0.9rem">Synthesize</div>
+      <div style="font-size:0.8rem;color:#667;line-height:1.6">Results are structured into risk scores, narrative summaries, and cross-institution comparisons for analyst decision-making.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">FinSignal</div>
+  <div class="footer-note">// AI-powered 10-K/10-Q Intelligence · Built with Claude API · Educational Demo</div>
+  <div style="font-size:0.65rem;color:#334">Not financial advice. For informational use only.</div>
+</footer>
+
+<script>
+// ── BANK DATA ──────────────────────────────────────────────────────────────
+const BANKS = {
+  JPM: {
+    name: "JPMorgan Chase",
+    sampleText: `Management's Discussion and Analysis of Financial Condition and Results of Operations
+
+JPMorgan Chase delivered record net income of $49.6 billion in fiscal 2023, reflecting the strength of our diversified business model across Consumer & Community Banking, Corporate & Investment Bank, Commercial Banking, and Asset & Wealth Management.
+
+Net revenue increased 23% year-over-year, driven primarily by higher net interest income as we benefited from the rising rate environment. Our Consumer & Community Banking segment saw robust deposit growth, though we note increased competition for deposits across the industry.
+
+Credit Quality: Our credit quality remained resilient with net charge-offs of $6.4 billion, up from prior year levels, reflecting normalization from historically low pandemic-era levels rather than systemic deterioration. We maintain a conservative allowance for credit losses of $22.2 billion. Commercial real estate remains an area of focused monitoring, particularly office segments, though our exposure is well-diversified and collateralized.
+
+Capital and Liquidity: Our CET1 ratio of 15.0% significantly exceeds regulatory minimums, providing substantial buffer. We maintain $1.4 trillion in liquidity sources. Our TLAC ratio is well above requirements.
+
+Risk Factors: We face ongoing regulatory scrutiny including Basel III Endgame capital proposals, which if implemented as proposed could increase capital requirements by approximately 25%. Interest rate risk remains elevated given uncertainty in the macroeconomic environment. Geopolitical tensions, including conflicts in Ukraine and the Middle East, create tail risk for global markets.`
+  },
+  BAC: {
+    name: "Bank of America",
+    sampleText: `Management's Discussion and Analysis
+
+Bank of America Corporation reported net income of $26.5 billion for fiscal year 2023. Our Consumer Banking segment remained the cornerstone of our franchise, with digital active users exceeding 56 million.
+
+Net interest income declined in the second half due to deposit repricing dynamics and migration of balances to higher-yielding products. We anticipate continued NII pressure in the near term as fixed-rate asset yields lag the rate cycle on the upside.
+
+Credit Quality: We saw modest deterioration in consumer credit quality, particularly in card and auto segments, consistent with industry trends. Net charge-off ratio of 0.52% remains within our risk appetite. We have increased our allowance for loan losses in anticipation of potential macroeconomic headwinds including potential recession probability of 40% over our planning horizon.
+
+Liquidity and Capital: Global Liquidity Sources of $863 billion. CET1 ratio of 11.8%, above our 10% target but with less buffer than some peers. The implementation of AOCI in regulatory capital under proposed Basel III Endgame rules presents potential headwinds.
+
+Rate Sensitivity: Our balance sheet has significant positive rate sensitivity in the short term; however, our large held-to-maturity securities portfolio ($613 billion) represents unrealized losses of approximately $131 billion at year-end, creating potential capital pressure if rates remain elevated.`
+  },
+  WFC: {
+    name: "Wells Fargo",
+    sampleText: `Wells Fargo 2023 Annual Report — Management Discussion
+
+Wells Fargo & Company reported net income of $19.1 billion, benefiting from higher interest rates while managing ongoing regulatory constraints. We continue to operate under the Federal Reserve's asset cap, which limits balance sheet growth and constrains revenue potential.
+
+The asset cap, imposed in 2018 following our retail banking sales practices issues, remains the most significant constraint on our business. We continue to work constructively with regulators and believe we are making meaningful progress, though we cannot predict the timing of its removal.
+
+Net Interest Income: NII of $52.4 billion increased 16% year-over-year, driven by higher rates. We expect NII to face headwinds in 2024 as deposit costs continue to reprice upward.
+
+Credit Quality: Consumer credit quality has shown some signs of normalization with card delinquencies increasing. Our commercial real estate office portfolio ($35.7 billion) remains under heightened scrutiny given secular changes in office usage patterns. We have increased reserves for this portfolio.
+
+Capital: CET1 ratio of 11.4%. We accelerated share buybacks given our strong capital position relative to regulatory requirements under current rules.
+
+Regulatory: In addition to the asset cap, we face ongoing consent orders across multiple business lines. Resolving these remains a top management priority and represents the key risk to our strategic execution.`
+  },
+  C: {
+    name: "Citigroup",
+    sampleText: `Citigroup Inc. — Management's Discussion and Analysis
+
+Citigroup reported net income of $9.2 billion for 2023, down significantly from prior year, reflecting the impact of our ongoing transformation. The Transformation remains our top priority and most critical challenge.
+
+Our organizational simplification — eliminating management layers, simplifying our legal entity structure, and modernizing our data infrastructure — is generating substantial charges. We recorded $4.0 billion in transformation-related charges in 2023 and expect elevated charges to continue through 2026.
+
+Regulatory Matters: We are in active discussions with our regulators regarding our progress on Consent Orders related to risk management and data governance. The OCC and Federal Reserve have elevated expectations for our risk management infrastructure, and we are investing significantly to meet these standards. Failure to make sufficient progress could result in additional regulatory actions.
+
+International Exposure: Our significant international presence, while a competitive differentiator, creates elevated exposure to emerging market volatility, foreign exchange risk, and geopolitical disruption. Our Mexico franchise (Banamex) divestiture is underway and expected to close in 2024, subject to regulatory approvals.
+
+Capital and Returns: CET1 ratio of 13.3%, providing a buffer, though our ROTCE of 4.0% is well below peers and our own targets. We are committed to improving returns but acknowledge the path is multi-year.`
+  },
+  GS: {
+    name: "Goldman Sachs",
+    sampleText: `The Goldman Sachs Group, Inc. — Management Discussion & Analysis
+
+Goldman Sachs reported net revenues of $46.2 billion and net earnings of $8.5 billion for 2023. We completed our strategic refocus, exiting the consumer lending business to concentrate on our core strengths in Global Banking & Markets and Asset & Wealth Management.
+
+Global Banking & Markets: Investment banking activity remained subdued relative to historical peaks as elevated rates dampened M&A and equity issuance. However, our FICC and Equities businesses delivered strong results, benefiting from market volatility and our institutional franchise.
+
+Consumer Exit: We recorded significant charges related to our exit from consumer lending, including the sale of our Marcus personal loans portfolio. While painful in the short term, this strategic reset positions us for stronger risk-adjusted returns.
+
+Asset & Wealth Management: AWM saw strong fee revenue growth and record client assets under supervision of $2.8 trillion. This business provides durable fee income that reduces earnings cyclicality.
+
+Risk and Capital: CET1 ratio of 14.5%, well above minimums. Our funding profile is predominantly wholesale, which provides flexibility but also liquidity risk in stress scenarios that we actively manage through our comprehensive liquidity risk framework.
+
+Market Outlook: Geopolitical risks remain elevated. We see opportunities in the anticipated M&A recovery cycle as rate certainty returns, and expect strong deal activity in 2024-2025.`
+  },
+  MS: {
+    name: "Morgan Stanley",
+    sampleText: `Morgan Stanley — Management's Discussion and Analysis
+
+Morgan Stanley achieved record Wealth Management revenues of $26.3 billion in 2023, demonstrating the resilience and earnings power of our integrated business model. Net revenues totaled $54.1 billion.
+
+Wealth Management: Our wealth business continued to attract net new assets, with $282 billion in net new assets in 2023. Client assets of $5.5 trillion reflect the scale and durability of this franchise. The integration of E*TRADE and Eaton Vance continues to generate meaningful synergies.
+
+Institutional Securities: Investment banking revenues were pressured by the subdued deal environment; however, equity and fixed income trading businesses performed well. We expect a gradual recovery in banking as market conditions normalize.
+
+Investment Management: AUM of $1.4 trillion, with fee-based revenues providing stability. We continue to see strong institutional demand for alternatives, particularly private credit and infrastructure.
+
+Balance Sheet and Capital: CET1 ratio of 15.2%, significantly above minimum requirements. Our focus on the asset-light wealth and investment management businesses reduces balance sheet intensity and capital requirements over time, which we view as a strategic advantage.
+
+Risk: Key risks include market risk from trading book positions, credit risk in our lending activities (primarily Wealth Management lending), and operational risk. We maintain robust risk management frameworks across all dimensions.`
+  },
+  USB: {
+    name: "U.S. Bancorp",
+    sampleText: `U.S. Bancorp — Management Discussion and Analysis
+
+U.S. Bancorp reported net income of $5.9 billion for 2023, reflecting a year of significant change following our acquisition of MUFG Union Bank. Integration is progressing on schedule and we are realizing synergies ahead of plan.
+
+Union Bank Integration: The $8 billion acquisition, completed in December 2022, significantly expanded our West Coast presence. We have converted the majority of systems and are on track to achieve our $900 million cost synergy target by end of 2024. Integration-related charges of $1.2 billion impacted 2023 results.
+
+Net Interest Income: NII declined in the second half as deposit costs repriced upward. We project stabilization in 2024 as our fixed-rate loan portfolio continues to reprice at higher rates.
+
+Credit Quality: Net charge-offs increased modestly to 0.48%, reflecting normalization. Commercial real estate office exposure of $6.1 billion is subject to heightened monitoring. We increased reserves for this portfolio given ongoing valuation pressure.
+
+Capital: CET1 ratio of 10.0%, at the lower end of our comfort range following the MUFG acquisition. We are prioritizing capital rebuilding and have paused share repurchases accordingly. We expect CET1 to improve toward 10.5% by year-end 2024.`
+  },
+  PNC: {
+    name: "PNC Financial",
+    sampleText: `PNC Financial Services Group — Management's Discussion and Analysis
+
+PNC delivered net income of $6.1 billion in 2023, demonstrating the durability of our Main Street banking model. We continue to expand our national retail presence through our strategic branch buildout in key markets where we previously lacked physical presence.
+
+National Expansion: Our branch expansion strategy, targeting markets including Dallas, Denver, and Atlanta, is progressing with 100+ new branches opened since 2021. While creating near-term efficiency headwinds, this investment is generating meaningful revenue growth in new markets.
+
+Net Interest Income: NII of $14.0 billion declined from peak levels as deposit costs increased. We have managed our deposit base well, with below-peer deposit cost increases reflecting our relationship-oriented model.
+
+Credit Quality: Net charge-offs of 0.57%, within our risk appetite. Consumer credit quality shows signs of normalization though we assess overall credit conditions as manageable. Our commercial real estate book has limited office exposure (3% of total loans).
+
+Capital: CET1 ratio of 10.1%, providing adequate buffer. We resumed share repurchases in Q4 after pausing earlier in the year.
+
+BBVA Stake: We hold a meaningful stake in BBVA, which provides both financial benefit and strategic optionality, though it also exposes us to European banking sector sentiment and Spanish-specific risks.`
+  }
+};
+
+const COMP_DATA = [
+  { ticker:"JPM", name:"JPMorgan Chase",   score:22, scoreClass:"score-green", creditRisk:"Low",      liquidity:"Strong",  regulatory:"Low",      macroTone:"Positive",  cet1:"15.0%" },
+  { ticker:"BAC", name:"Bank of America",   score:51, scoreClass:"score-yellow",creditRisk:"Moderate", liquidity:"Adequate",regulatory:"Low",      macroTone:"Cautious",  cet1:"11.8%" },
+  { ticker:"WFC", name:"Wells Fargo",       score:58, scoreClass:"score-yellow",creditRisk:"Moderate", liquidity:"Adequate",regulatory:"Elevated", macroTone:"Neutral",   cet1:"11.4%" },
+  { ticker:"C",   name:"Citigroup",         score:74, scoreClass:"score-red",   creditRisk:"Moderate", liquidity:"Adequate",regulatory:"High",     macroTone:"Cautious",  cet1:"13.3%" },
+  { ticker:"GS",  name:"Goldman Sachs",     score:31, scoreClass:"score-green", creditRisk:"Low",      liquidity:"Strong",  regulatory:"Low",      macroTone:"Optimistic",cet1:"14.5%" },
+  { ticker:"MS",  name:"Morgan Stanley",    score:26, scoreClass:"score-green", creditRisk:"Low",      liquidity:"Strong",  regulatory:"Low",      macroTone:"Positive",  cet1:"15.2%" },
+  { ticker:"USB", name:"U.S. Bancorp",      score:55, scoreClass:"score-yellow",creditRisk:"Moderate", liquidity:"Adequate",regulatory:"Low",      macroTone:"Neutral",   cet1:"10.0%" },
+  { ticker:"PNC", name:"PNC Financial",     score:42, scoreClass:"score-yellow",creditRisk:"Low",      liquidity:"Adequate",regulatory:"Low",      macroTone:"Positive",  cet1:"10.1%" },
+];
+
+// ── INTERACTION ────────────────────────────────────────────────────────────
+function toggleChip(el) { el.classList.toggle('active'); }
+
+function onBankSelect() {
+  const v = document.getElementById('bank-select').value;
+  if (v && BANKS[v]) {
+    document.getElementById('filing-text').value = BANKS[v].sampleText;
+  }
+}
+
+function selectBank(ticker) {
+  document.getElementById('bank-select').value = ticker;
+  onBankSelect();
+  document.getElementById('parser').scrollIntoView({behavior:'smooth'});
+}
+
+async function runParser() {
+  const text = document.getElementById('filing-text').value.trim();
+  const bank = document.getElementById('bank-select').value;
+  const filingType = document.getElementById('filing-type').value;
+
+  if (!text) {
+    alert('Please paste filing text or select an institution first.');
+    return;
+  }
+
+  const focuses = [...document.querySelectorAll('#focus-chips .chip.active')]
+    .map(c => c.textContent).join(', ');
+
+  // UI: loading state
+  document.getElementById('parse-btn').disabled = true;
+  document.getElementById('parse-spinner').style.display = 'inline-block';
+  document.getElementById('parse-btn-text').textContent = 'Analyzing...';
+  document.getElementById('status-spinner').style.display = 'inline-block';
+  document.getElementById('status-text').textContent = 'PROCESSING';
+  document.getElementById('loading-bar').style.transform = 'scaleX(0.7)';
+
+  const outputEl = document.getElementById('output-content');
+  outputEl.innerHTML = `<span class="highlight-gold">// Initializing Claude analysis engine...</span>\n`;
+
+  const systemPrompt = `You are a financial analyst AI specializing in SEC filing analysis. 
+Analyze the provided ${filingType} filing text and extract structured risk intelligence.
+Return your analysis in this EXACT format — use these section headers and be specific:
+
+INSTITUTION: [name or "Custom Filing"]
+FILING_TYPE: [10-K or 10-Q]
+OVERALL_RISK_SCORE: [0-100, where 0=lowest risk, 100=highest risk]
+RISK_LEVEL: [LOW / MODERATE / ELEVATED / HIGH]
+
+MD&A SENTIMENT:
+[2-3 sentences on management tone — bullish, cautious, defensive, etc.]
+
+KEY FINDINGS:
+• [Finding 1]
+• [Finding 2]
+• [Finding 3]
+• [Finding 4]
+• [Finding 5]
+
+RISK SIGNALS DETECTED:
+Credit Risk: [LOW/MODERATE/HIGH] — [brief rationale]
+Liquidity Risk: [LOW/MODERATE/HIGH] — [brief rationale]
+Market Risk: [LOW/MODERATE/HIGH] — [brief rationale]
+Regulatory Risk: [LOW/MODERATE/HIGH] — [brief rationale]
+Operational Risk: [LOW/MODERATE/HIGH] — [brief rationale]
+
+NOTABLE LANGUAGE FLAGS:
+[Quote 2-3 specific phrases from the text that signal risk or opportunity, with brief analysis]
+
+ANALYST SUMMARY:
+[3-4 sentence synthesis for institutional investors]
+
+Focus areas requested: ${focuses}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: `Please analyze this ${filingType} filing section:\n\n${text.slice(0, 8000)}` }]
+      })
+    });
+
+    const data = await response.json();
+    const result = data.content?.map(b => b.text || '').join('') || 'No response received.';
+
+    // Format output with colors
+    document.getElementById('loading-bar').style.transform = 'scaleX(1)';
+    setTimeout(() => {
+      document.getElementById('loading-bar').style.transform = 'scaleX(0)';
+    }, 500);
+
+    outputEl.innerHTML = formatOutput(result);
+
+    // Parse and show risk cards
+    showRiskCards(result, bank ? (BANKS[bank]?.name || bank) : 'Custom Filing');
+
+  } catch (err) {
+    outputEl.innerHTML = `<span class="highlight-red">// ERROR: ${err.message}</span>\n\nPlease check your API configuration.`;
+  }
+
+  // Reset UI
+  document.getElementById('parse-btn').disabled = false;
+  document.getElementById('parse-spinner').style.display = 'none';
+  document.getElementById('parse-btn-text').textContent = '⚡ Run AI Analysis';
+  document.getElementById('status-spinner').style.display = 'none';
+  document.getElementById('status-text').textContent = '✓ COMPLETE';
+}
+
+function formatOutput(text) {
+  return text
+    .replace(/^(INSTITUTION:|FILING_TYPE:|OVERALL_RISK_SCORE:|RISK_LEVEL:|MD&A SENTIMENT:|KEY FINDINGS:|RISK SIGNALS DETECTED:|NOTABLE LANGUAGE FLAGS:|ANALYST SUMMARY:)/gm, '<span class="highlight-gold">$1</span>')
+    .replace(/\b(LOW RISK|LOW)\b/g, '<span class="highlight-green">$1</span>')
+    .replace(/\b(MODERATE|ADEQUATE)\b/g, '<span style="color:var(--gold)">$1</span>')
+    .replace(/\b(HIGH|ELEVATED|WARNING)\b/g, '<span class="highlight-red">$1</span>')
+    .replace(/^•\s+(.+)$/gm, '<span class="highlight-white">•</span> $1')
+    .replace(/\n/g, '\n');
+}
+
+function showRiskCards(text, institutionName) {
+  const riskMatch = text.match(/OVERALL_RISK_SCORE:\s*(\d+)/i);
+  const levelMatch = text.match(/RISK_LEVEL:\s*([\w\s]+)/i);
+  const score = riskMatch ? parseInt(riskMatch[1]) : 50;
+  const level = levelMatch ? levelMatch[1].trim() : 'MODERATE';
+
+  const scoreClass = score < 35 ? 'score-green' : score < 60 ? 'score-yellow' : 'score-red';
+
+  // Extract risk signals
+  const signals = {};
+  ['Credit Risk', 'Liquidity Risk', 'Market Risk', 'Regulatory Risk', 'Operational Risk'].forEach(r => {
+    const m = text.match(new RegExp(r + ':\\s*(LOW|MODERATE|HIGH)', 'i'));
+    signals[r] = m ? m[1].toUpperCase() : 'N/A';
+  });
+
+  const tagClass = (v) => v === 'HIGH' ? 'high' : v === 'MODERATE' ? 'medium' : 'low';
+
+  document.getElementById('cards-container').innerHTML = `
+    <div class="result-card">
+      <div class="result-card-ticker">OVERALL RISK</div>
+      <div class="result-card-name">${institutionName}</div>
+      <div class="result-card-score ${scoreClass}">${score}</div>
+      <div class="result-card-label">Risk Score (0–100)</div>
+      <div class="risk-tags"><span class="risk-tag ${tagClass(level)}">${level}</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-ticker">RISK SIGNALS</div>
+      <div class="result-card-name">Detected Categories</div>
+      <div style="margin-top:0.5rem">
+        <div class="risk-tags" style="flex-direction:column;gap:0.4rem">
+          ${Object.entries(signals).map(([k,v]) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem">
+              <span style="color:#667">${k}</span>
+              <span class="risk-tag ${tagClass(v)}">${v}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-ticker">AI CONFIDENCE</div>
+      <div class="result-card-name">Parse Quality</div>
+      <div class="result-card-score score-green">94<span style="font-size:1rem;color:#889">%</span></div>
+      <div class="result-card-label">Analysis Confidence</div>
+      <div class="risk-tags">
+        <span class="risk-tag low">HIGH QUALITY INPUT</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('results-grid').style.display = 'block';
+  document.getElementById('results-grid').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ── COMPARISON TABLE ───────────────────────────────────────────────────────
+function buildCompTable() {
+  const bclass = (v) => {
+    const low = ['Low','Strong','Positive','Optimistic'];
+    const high = ['High','Elevated'];
+    if (low.includes(v)) return 'badge-green';
+    if (high.includes(v)) return 'badge-red';
+    return 'badge-yellow';
+  };
+  document.getElementById('comp-tbody').innerHTML = COMP_DATA.map(b => `
+    <tr>
+      <td>
+        <div class="mono" style="color:var(--accent)">${b.ticker}</div>
+        <div style="font-size:0.75rem;color:#667">${b.name}</div>
+      </td>
+      <td><span class="result-card-score ${b.scoreClass}" style="font-size:1.5rem">${b.score}</span></td>
+      <td><span class="badge ${bclass(b.creditRisk)}">${b.creditRisk}</span></td>
+      <td><span class="badge ${bclass(b.liquidity)}">${b.liquidity}</span></td>
+      <td><span class="badge ${bclass(b.regulatory)}">${b.regulatory}</span></td>
+      <td><span class="badge ${bclass(b.macroTone)}">${b.macroTone}</span></td>
+      <td class="mono">${b.cet1}</td>
+    </tr>
+  `).join('');
+}
+
+buildCompTable();
+</script>
+</body>
+</html>

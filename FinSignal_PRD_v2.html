@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FinSignal PRD v2.0 — Product Requirements Document</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --accent: #c8410a;
+    --gold: #d4a843;
+    --steel: #2a3548;
+    --ink: #1a1a2e;
+    --paper: #f5f2eb;
+    --mist: #e8e4db;
+    --signal: #1a9f6e;
+    --warning: #c84a0a;
+    --light-bg: #fafaf7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @media print {
+    body { background: white; }
+    .no-print { display: none; }
+    section { page-break-inside: avoid; }
+    h1 { page-break-before: always; }
+    h1:first-of-type { page-break-before: avoid; }
+  }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: #ddd8cc;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* PRINT BUTTON */
+  .print-bar {
+    background: var(--ink);
+    color: white;
+    padding: 0.6rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    font-size: 0.8rem;
+  }
+  .print-bar span { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: #6688aa; }
+  .print-btn {
+    background: var(--accent); color: white; border: none;
+    padding: 0.4rem 1.2rem; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; transition: background 0.2s;
+  }
+  .print-btn:hover { background: #a83408; }
+
+  /* PAGE */
+  .page {
+    max-width: 900px; margin: 2rem auto;
+    background: white;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.15);
+  }
+
+  /* COVER */
+  .cover {
+    background: var(--ink);
+    padding: 5rem 4rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,65,10,0.2) 0%, transparent 70%);
+  }
+  .cover-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; color: var(--signal);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .cover-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.5rem; color: white;
+    line-height: 1; letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+  .cover-title span { color: var(--accent); }
+  .cover-subtitle {
+    font-size: 1rem; color: #8899bb;
+    margin-bottom: 3rem;
+  }
+  .cover-meta {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: #1e2a3a;
+    border: 1px solid #1e2a3a;
+    margin-top: 2rem;
+  }
+  .cover-meta-cell {
+    background: #0f1620;
+    padding: 1rem 1.25rem;
+  }
+  .cover-meta-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem; color: #4466aa;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.3rem;
+  }
+  .cover-meta-value {
+    font-size: 0.85rem; color: white; font-weight: 600;
+  }
+  .cover-meta-value.green { color: var(--signal); }
+
+  /* BODY */
+  .body { padding: 3rem 4rem; }
+
+  /* TOC */
+  .toc {
+    background: var(--light-bg);
+    border-left: 4px solid var(--accent);
+    padding: 1.5rem 2rem;
+    margin-bottom: 3rem;
+  }
+  .toc-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; color: var(--accent);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .toc-list { list-style: none; }
+  .toc-list li {
+    display: flex; justify-content: space-between;
+    font-size: 0.82rem; color: var(--steel);
+    padding: 0.25rem 0;
+    border-bottom: 1px dotted #ddd;
+  }
+  .toc-list li:last-child { border: none; }
+  .toc-list a { color: var(--steel); text-decoration: none; }
+  .toc-list a:hover { color: var(--accent); }
+  .toc-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: #aaa; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 3rem; }
+  .section-divider {
+    height: 3px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    margin-bottom: 1.5rem;
+  }
+
+  h1.section-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem; color: var(--steel);
+    letter-spacing: -0.01em;
+    margin-bottom: 0.25rem;
+    scroll-margin-top: 2rem;
+  }
+  h2 {
+    font-size: 1rem; font-weight: 700; color: var(--steel);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 1.75rem 0 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--mist);
+  }
+  h3 {
+    font-size: 0.9rem; font-weight: 700; color: var(--accent);
+    margin: 1.25rem 0 0.4rem;
+  }
+  p { font-size: 0.9rem; color: #333; line-height: 1.75; margin-bottom: 0.75rem; }
+  ul { margin: 0.5rem 0 0.75rem 1.5rem; }
+  ul li { font-size: 0.88rem; color: #444; line-height: 1.6; margin-bottom: 0.3rem; }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem; color: var(--accent);
+    background: #fef6f2; padding: 0.1rem 0.3rem;
+  }
+  .mono-block {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem; color: var(--accent);
+    background: #0f1520; color: #88aadd;
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    line-height: 1.7;
+  }
+  .mono-block span { color: var(--signal); }
+
+  /* CALLOUT */
+  .callout {
+    background: #fff8f5;
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-size: 0.85rem; color: #555;
+    font-style: italic;
+  }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.82rem; }
+  thead th {
+    background: var(--steel); color: white;
+    padding: 0.6rem 0.85rem; text-align: left;
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  tbody td { padding: 0.6rem 0.85rem; border-bottom: 1px solid #eee; vertical-align: top; }
+  tbody tr:nth-child(even) td { background: var(--light-bg); }
+  tbody tr:hover td { background: #fff3ee; }
+  .td-mono { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; padding: 0.15rem 0.5rem;
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .badge-p0 { background: #fde8e0; color: var(--warning); }
+  .badge-p1 { background: #fdf5e0; color: #9a6800; }
+  .badge-p2 { background: #e0f5ee; color: var(--signal); }
+  .badge-p3 { background: #eee; color: #666; }
+  .badge-s { background: #e0f5ee; color: var(--signal); }
+  .badge-m { background: #fdf5e0; color: #9a6800; }
+  .badge-l { background: #fde8e0; color: var(--warning); }
+  .badge-xl { background: #f5e0fd; color: #7a008a; }
+  .badge-high { background: #fde8e0; color: var(--warning); }
+  .badge-medium { background: #fdf5e0; color: #9a6800; }
+  .badge-low { background: #e0f5ee; color: var(--signal); }
+
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .stat-card {
+    background: var(--light-bg);
+    border: 1px solid var(--mist);
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; color: var(--accent);
+    display: block; margin-bottom: 0.2rem;
+  }
+  .stat-label { font-size: 0.72rem; color: #889; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* PERSONA CARDS */
+  .persona-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .persona-card {
+    border: 1px solid var(--mist);
+    padding: 1.25rem;
+  }
+  .persona-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .persona-name { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .persona-role { font-size: 0.75rem; color: #889; margin-bottom: 0.75rem; }
+  .persona-text { font-size: 0.78rem; color: #556; line-height: 1.55; }
+
+  /* ROADMAP */
+  .roadmap { margin: 1rem 0; }
+  .roadmap-quarter {
+    display: flex; gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .roadmap-q {
+    min-width: 90px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; color: white;
+    background: var(--steel);
+    padding: 0.4rem 0.6rem;
+    text-align: center;
+    height: fit-content;
+    letter-spacing: 0.05em;
+  }
+  .roadmap-items { flex: 1; }
+  .roadmap-item {
+    font-size: 0.83rem; color: #444;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid #f0ede8;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .roadmap-item::before {
+    content: '▸';
+    color: var(--accent); font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* FOOTER */
+  .page-footer {
+    background: var(--ink);
+    padding: 1.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.72rem; color: #446;
+  }
+  .page-footer .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem; color: #556;
+  }
+  .page-footer .note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem; color: #334;
+  }
+</style>
+</head>
+<body>
+
+<!-- STICKY PRINT BAR -->
+<div class="print-bar no-print">
+  <span>// FinSignal_PRD_v2.0.html — Save this page: Ctrl+S (Windows) or Cmd+S (Mac)</span>
+  <button class="print-btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+</div>
+
+<div class="page">
+
+  <!-- COVER -->
+  <div class="cover">
+    <div class="cover-eyebrow">// Product Requirements Document</div>
+    <div class="cover-title">Fin<span>Signal</span></div>
+    <div class="cover-subtitle">Multi-Bank 10-K/10-Q MD&amp;A &amp; Risk Disclosure Intelligence Platform — v2.0</div>
+    <div class="cover-meta">
+      <div class="cover-meta-cell">
+        <div class="cover-meta-label">Document Owner</div>
+        <div class="cover-meta-value">FinSignal Product Team</div>
+      </div>
+      <div class="cover-meta-cell">
+        <div class="cover-meta-label">Version</div>
+        <div class="cover-meta-value">2.0 — April 2025</div>
+      </div>
+      <div class="cover-meta-cell">
+        <div class="cover-meta-label">Status</div>
+        <div class="cover-meta-value green">APPROVED — In Development</div>
+      </div>
+      <div class="cover-meta-cell">
+        <div class="cover-meta-label">Target Release</div>
+        <div class="cover-meta-value">Q3 2025 (GA) / Q4 2025 (Enterprise)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- TOC -->
+    <div class="toc">
+      <div class="toc-title">// Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Executive Summary</a><span class="toc-num">02</span></li>
+        <li><a href="#s2">2. Problem Statement</a><span class="toc-num">03</span></li>
+        <li><a href="#s3">3. Goals &amp; Success Metrics</a><span class="toc-num">04</span></li>
+        <li><a href="#s4">4. User Personas</a><span class="toc-num">05</span></li>
+        <li><a href="#s5">5. Feature Requirements — v2.0</a><span class="toc-num">06</span></li>
+        <li><a href="#s6">6. AI Architecture &amp; Technical Design</a><span class="toc-num">08</span></li>
+        <li><a href="#s7">7. Risk &amp; Mitigations</a><span class="toc-num">10</span></li>
+        <li><a href="#s8">8. Roadmap</a><span class="toc-num">11</span></li>
+        <li><a href="#s9">9. Open Questions</a><span class="toc-num">12</span></li>
+      </ul>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="section" id="s1">
+      <h1 class="section-heading">1. Executive Summary</h1>
+      <div class="section-divider"></div>
+      <p>FinSignal is an AI-powered financial intelligence platform that automates the extraction, analysis, and comparison of risk signals from SEC 10-K and 10-Q filings across major U.S. and global financial institutions. Powered by Claude AI (Anthropic), the platform transforms hundreds of pages of dense regulatory filings into structured, actionable intelligence — in under 30 seconds.</p>
+      <p>Version 2.0 significantly expands the platform's institutional coverage (from 4 to 12+ banks), introduces batch processing, adds portfolio-level risk aggregation, and delivers a real-time regulatory monitoring feed. The platform targets institutional analysts, buy-side portfolio managers, risk officers, and fintech researchers who need faster, more consistent signal extraction from public filings.</p>
+      <p>The core insight: MD&amp;A sections and Risk Factor disclosures contain forward-looking management sentiment, credit quality signals, capital adequacy language, and regulatory risk indicators that directly inform investment and credit decisions — but they are buried in thousands of words of boilerplate. LLMs are uniquely capable of extracting these signals at scale.</p>
+
+      <div class="stat-grid">
+        <div class="stat-card"><span class="stat-num">12+</span><span class="stat-label">Institutions Covered</span></div>
+        <div class="stat-card"><span class="stat-num">47</span><span class="stat-label">Risk Categories</span></div>
+        <div class="stat-card"><span class="stat-num">&lt;30s</span><span class="stat-label">Parse Time</span></div>
+        <div class="stat-card"><span class="stat-num">85%+</span><span class="stat-label">Target Accuracy</span></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section" id="s2">
+      <h1 class="section-heading">2. Problem Statement</h1>
+      <div class="section-divider"></div>
+
+      <h2>2.1 The Analyst's Dilemma</h2>
+      <p>A typical bank 10-K filing runs 200–400 pages. The MD&amp;A and Risk Factors sections alone span 50–100 pages of dense financial and legal prose. Institutional analysts must read these filings for 20–50 institutions per coverage universe — a process that takes weeks per quarterly cycle.</p>
+      <p>Current solutions are inadequate:</p>
+      <ul>
+        <li>Manual reading is slow, inconsistent, and non-scalable</li>
+        <li>EDGAR full-text search lacks semantic understanding</li>
+        <li>Bloomberg/FactSet terminals offer limited NLP, no cross-institution comparison</li>
+        <li>Generic AI tools lack financial domain specificity and structured output</li>
+      </ul>
+
+      <h2>2.2 The Opportunity</h2>
+      <p>Modern large language models — specifically Claude 3.5+ with 200K context windows — can process entire filing sections in a single pass, apply domain-specific prompting to extract structured signals, and generate analyst-grade summaries with citations from source text. This represents a 10–100× efficiency improvement over manual processes.</p>
+
+      <div class="callout">
+        "An institutional analyst currently spends 4–6 hours per filing extracting key risk signals. FinSignal reduces this to under 5 minutes — a 95%+ time savings that compounds across an entire coverage universe."
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section" id="s3">
+      <h1 class="section-heading">3. Goals &amp; Success Metrics</h1>
+      <div class="section-divider"></div>
+
+      <h2>3.1 Primary Goals</h2>
+      <ul>
+        <li>Reduce analyst time to insight from 4+ hours/filing to &lt;5 minutes</li>
+        <li>Achieve &gt;85% concordance with expert analyst risk ratings</li>
+        <li>Support 12+ major U.S. financial institutions at launch; 50+ by Q4 2025</li>
+        <li>Enable cross-institution comparison in a single interface</li>
+        <li>Provide audit-able AI reasoning with source text citations</li>
+      </ul>
+
+      <h2>3.2 KPIs</h2>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Target (v2.0)</th><th>Measurement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Parse time per filing section</td><td class="td-mono">&lt;30 seconds</td><td>P95 API latency</td></tr>
+          <tr><td>Risk signal accuracy</td><td class="td-mono">&gt;85% vs. expert</td><td>Concordance study</td></tr>
+          <tr><td>Institutions supported</td><td class="td-mono">12+ at GA</td><td>Coverage count</td></tr>
+          <tr><td>User adoption (beta)</td><td class="td-mono">&gt;200 analysts</td><td>Registered accounts</td></tr>
+          <tr><td>NPS score</td><td class="td-mono">&gt;50</td><td>Monthly survey</td></tr>
+          <tr><td>API uptime</td><td class="td-mono">99.5%</td><td>Monitoring dashboard</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section" id="s4">
+      <h1 class="section-heading">4. User Personas</h1>
+      <div class="section-divider"></div>
+
+      <div class="persona-grid">
+        <div class="persona-card">
+          <div class="persona-num">// PERSONA 01</div>
+          <div class="persona-name">Alexandra, 34</div>
+          <div class="persona-role">Institutional Equity Analyst — $50B Asset Manager</div>
+          <div class="persona-text">Covers U.S. banks. Reads 40+ filings per quarter, building models and investment memos. <strong>Pain:</strong> extracting consistent signals across institutions. <strong>Needs:</strong> structured output importable to her model, source citations, cross-institution views.</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-num">// PERSONA 02</div>
+          <div class="persona-name">Marcus, 48</div>
+          <div class="persona-role">Credit Risk Officer — Regional Bank</div>
+          <div class="persona-text">Monitors competitor filings for early warning signals — rising charge-offs, tightening liquidity language, regulatory consent orders. <strong>Pain:</strong> inconsistent monitoring across his team. <strong>Needs:</strong> batch processing, alerting on language changes between quarters.</div>
+        </div>
+        <div class="persona-card">
+          <div class="persona-num">// PERSONA 03</div>
+          <div class="persona-name">Priya, 26</div>
+          <div class="persona-role">Fintech Researcher / PhD Candidate</div>
+          <div class="persona-text">Analyzing MD&amp;A sentiment across 200 bank filings over 10 years for dissertation research. <strong>Pain:</strong> no scalable tool exists. <strong>Needs:</strong> API access, bulk export, raw AI reasoning output, reproducible analysis.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section" id="s5">
+      <h1 class="section-heading">5. Feature Requirements — v2.0</h1>
+      <div class="section-divider"></div>
+      <p style="font-size:0.8rem;color:#889;margin-bottom:1rem;">Priority: <span class="badge badge-p0">P0</span> Launch blocker &nbsp; <span class="badge badge-p1">P1</span> High value &nbsp; <span class="badge badge-p2">P2</span> Growth &nbsp; <span class="badge badge-p3">P3</span> Differentiation &nbsp;&nbsp; Effort: <span class="badge badge-s">S</span> 1–2 wks &nbsp; <span class="badge badge-m">M</span> 3–5 wks &nbsp; <span class="badge badge-l">L</span> 6–10 wks &nbsp; <span class="badge badge-xl">XL</span> 10+ wks</p>
+
+      <table>
+        <thead>
+          <tr><th style="width:45%">Feature / Epic</th><th style="width:8%">Priority</th><th style="width:8%">Effort</th><th>Success Metric</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Multi-Bank Institutional Library (12+ banks)</strong></td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-m">M</span></td>
+            <td>&gt;85% of S&amp;P 500 bank market cap covered</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2rem">JPM, BAC, WFC, C, GS, MS, USB, PNC (wave 1)</td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-s">S</span></td>
+            <td>All 8 in GA</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2rem">TFC, COF, SCHW, BK (wave 2)</td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-s">S</span></td>
+            <td>Shipped week 2 of GA</td>
+          </tr>
+          <tr>
+            <td><strong>AI MD&amp;A Parser (Claude Integration)</strong></td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-m">M</span></td>
+            <td>&lt;30s parse time, &gt;85% accuracy</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2rem">Sentiment scoring (bullish / cautious / defensive)</td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-s">S</span></td>
+            <td>Matches expert ratings</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2rem">Risk category extraction (47 categories)</td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-m">M</span></td>
+            <td>Category recall &gt;80%</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2rem">Source text citations in output</td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-s">S</span></td>
+            <td>Cited in 100% of reports</td>
+          </tr>
+          <tr>
+            <td><strong>Cross-Institution Comparison Dashboard</strong></td>
+            <td><span class="badge badge-p0">P0</span></td>
+            <td><span class="badge badge-m">M</span></td>
+            <td>Users compare 3+ banks per session</td>
+          </tr>
+          <tr>
+            <td><strong>Batch Filing Upload &amp; Processing</strong></td>
+            <td><span class="badge badge-p1">P1</span></td>
+            <td><span class="badge badge-l">L</span></td>
+            <td>Process 20 filings in &lt;10 min</td>
+          </tr>
+          <tr>
+            <td><strong>Quarter-over-Quarter Change Detection</strong></td>
+            <td><span class="badge badge-p1">P1</span></td>
+            <td><span class="badge badge-m">M</span></td>
+            <td>Flags language changes &gt;25% delta</td>
+          </tr>
+          <tr>
+            <td><strong>Email/Slack Alert on New Filings</strong></td>
+            <td><span class="badge badge-p1">P1</span></td>
+            <td><span class="badge badge-s">S</span></td>
+            <td>Alert within 1hr of SEC EDGAR filing</td>
+          </tr>
+          <tr>
+            <td><strong>API Access (REST + Python SDK)</strong></td>
+            <td><span class="badge badge-p1">P1</span></td>
+            <td><span class="badge badge-l">L</span></td>
+            <td>Developers integrate in &lt;1 day</td>
+          </tr>
+          <tr>
+            <td><strong>Portfolio-Level Risk Aggregation</strong></td>
+            <td><span class="badge badge-p2">P2</span></td>
+            <td><span class="badge badge-l">L</span></td>
+            <td>Weighted risk score across held positions</td>
+          </tr>
+          <tr>
+            <td><strong>International Banks (HSBC, Barclays, etc.)</strong></td>
+            <td><span class="badge badge-p2">P2</span></td>
+            <td><span class="badge badge-xl">XL</span></td>
+            <td>5+ international banks by Q4 2025</td>
+          </tr>
+          <tr>
+            <td><strong>Historical Filing Archive (5yr)</strong></td>
+            <td><span class="badge badge-p2">P2</span></td>
+            <td><span class="badge badge-xl">XL</span></td>
+            <td>Back-fill 2019–2024 for all institutions</td>
+          </tr>
+          <tr>
+            <td><strong>Custom Taxonomy / Private Labels</strong></td>
+            <td><span class="badge badge-p3">P3</span></td>
+            <td><span class="badge badge-m">M</span></td>
+            <td>Enterprise clients define own categories</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section" id="s6">
+      <h1 class="section-heading">6. AI Architecture &amp; Technical Design</h1>
+      <div class="section-divider"></div>
+
+      <h2>6.1 Core AI Pipeline</h2>
+      <p>The FinSignal AI pipeline processes SEC filings through a five-stage architecture designed for accuracy, traceability, and speed.</p>
+      <ul>
+        <li><strong>Stage 1 — Ingest:</strong> Accept raw filing text (paste), PDF upload, or EDGAR API pull. Segment into MD&amp;A, Risk Factors, and Quantitative Risk sections using a classifier.</li>
+        <li><strong>Stage 2 — Chunk &amp; Context:</strong> For filings exceeding 50K tokens, apply sliding window chunking with 20% overlap to preserve context across section boundaries.</li>
+        <li><strong>Stage 3 — Parse (Claude):</strong> Apply structured system prompt with 47-category taxonomy. Extract risk signals, sentiment scores, capital/liquidity language, and management guidance. Force JSON output schema.</li>
+        <li><strong>Stage 4 — Validate:</strong> Cross-check extracted numbers against prior quarter data. Flag anomalies. Apply confidence scoring based on citation density and signal clarity.</li>
+        <li><strong>Stage 5 — Render:</strong> Transform structured JSON into analyst-ready dashboard views, exportable reports, and API responses.</li>
+      </ul>
+
+      <h2>6.2 Prompt Architecture</h2>
+      <p>The system prompt is the core IP of FinSignal. Key design principles:</p>
+      <ul>
+        <li><strong>Domain grounding:</strong> Inject institution-specific context (prior quarter scores, known regulatory matters) into each request</li>
+        <li><strong>Output schema enforcement:</strong> Require JSON with strict field definitions to enable downstream processing</li>
+        <li><strong>Citation requirement:</strong> Instruct Claude to quote source text for every signal extracted</li>
+        <li><strong>Calibration:</strong> Few-shot examples calibrated against expert analyst ratings</li>
+        <li><strong>Uncertainty signaling:</strong> Require Claude to flag low-confidence signals for human review</li>
+      </ul>
+
+      <h2>6.3 Tech Stack</h2>
+      <div class="mono-block">
+<span>Frontend:</span>    Next.js 14 (App Router) + TypeScript
+<span>Styling:</span>     Tailwind CSS + custom design tokens
+<span>AI:</span>          Anthropic Claude API (claude-sonnet-4-20250514)
+<span>Backend:</span>     Node.js / Express + tRPC
+<span>Database:</span>    PostgreSQL (filings) + Redis (caching)
+<span>Queue:</span>       BullMQ for batch processing
+<span>Storage:</span>     S3 (filing archive)
+<span>Auth:</span>        Clerk / Auth.js
+<span>Deploy:</span>      Vercel (frontend) + Railway (backend)
+<span>EDGAR:</span>       SEC EDGAR Full-Text Search API
+      </div>
+
+      <h2>6.4 Data Flow</h2>
+      <div class="mono-block">
+User Input (paste / PDF / EDGAR pull)
+  ↓
+Section Classifier → MD&amp;A | Risk Factors | Quant Risk
+  ↓
+Chunker (sliding window, 20% overlap, 50K token limit)
+  ↓
+Claude API — Structured System Prompt (47-category taxonomy)
+  ↓
+JSON Output Validator → Confidence Scorer
+  ↓
+Dashboard Render | API Response | PDF Export
+      </div>
+    </div>
+
+    <!-- SECTION 7 -->
+    <div class="section" id="s7">
+      <h1 class="section-heading">7. Risk &amp; Mitigations</h1>
+      <div class="section-divider"></div>
+
+      <table>
+        <thead>
+          <tr><th>Risk</th><th>Severity</th><th>Mitigation</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>AI hallucination / factual errors</td>
+            <td><span class="badge badge-high">HIGH</span></td>
+            <td>Require source citations; human review flag for financial figures; concordance testing vs. expert ratings</td>
+          </tr>
+          <tr>
+            <td>SEC filing format changes</td>
+            <td><span class="badge badge-medium">MEDIUM</span></td>
+            <td>Abstraction layer between parser and schema; automated regression tests on each EDGAR update</td>
+          </tr>
+          <tr>
+            <td>Regulatory: not investment advice</td>
+            <td><span class="badge badge-high">HIGH</span></td>
+            <td>Prominent disclaimers; output framed as informational; Terms of Service prohibit reliance without independent verification</td>
+          </tr>
+          <tr>
+            <td>Anthropic API rate limits / cost</td>
+            <td><span class="badge badge-medium">MEDIUM</span></td>
+            <td>Caching of parsed results; batch pricing; user quotas on free tier</td>
+          </tr>
+          <tr>
+            <td>Data latency vs. EDGAR</td>
+            <td><span class="badge badge-low">LOW</span></td>
+            <td>EDGAR webhooks; target &lt;1hr from filing to parsed results in system</td>
+          </tr>
+          <tr>
+            <td>Model quality degradation over time</td>
+            <td><span class="badge badge-medium">MEDIUM</span></td>
+            <td>Quarterly concordance studies; human expert spot-checks; model versioning</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SECTION 8 -->
+    <div class="section" id="s8">
+      <h1 class="section-heading">8. Roadmap</h1>
+      <div class="section-divider"></div>
+
+      <div class="roadmap">
+        <div class="roadmap-quarter">
+          <div class="roadmap-q">Q2 2025<br/>Foundation</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">12-bank library with pre-loaded sample data</div>
+            <div class="roadmap-item">Core MD&amp;A + Risk parser powered by Claude</div>
+            <div class="roadmap-item">Cross-institution comparison dashboard</div>
+            <div class="roadmap-item">Basic risk scoring (0–100) across 5 categories</div>
+          </div>
+        </div>
+        <div class="roadmap-quarter">
+          <div class="roadmap-q">Q3 2025<br/>Intelligence</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">Quarter-over-quarter change detection</div>
+            <div class="roadmap-item">EDGAR real-time filing ingestion</div>
+            <div class="roadmap-item">Email/Slack alerting on new filings</div>
+            <div class="roadmap-item">Batch processing (up to 20 filings)</div>
+            <div class="roadmap-item">REST API v1 + Python SDK</div>
+          </div>
+        </div>
+        <div class="roadmap-quarter">
+          <div class="roadmap-q">Q4 2025<br/>Enterprise</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">50+ institution coverage (international expansion)</div>
+            <div class="roadmap-item">Portfolio-level risk aggregation</div>
+            <div class="roadmap-item">Historical filing archive (2019–2024)</div>
+            <div class="roadmap-item">Enterprise SSO + audit logs</div>
+            <div class="roadmap-item">White-label / custom taxonomy for enterprise clients</div>
+          </div>
+        </div>
+        <div class="roadmap-quarter">
+          <div class="roadmap-q">2026<br/>Platform</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">Predictive risk modeling using time-series signal changes</div>
+            <div class="roadmap-item">Peer group benchmarking with statistical percentiles</div>
+            <div class="roadmap-item">Bloomberg Terminal / FactSet integration</div>
+            <div class="roadmap-item">Non-bank expansion (insurance, PE, REITs)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 9 -->
+    <div class="section" id="s9">
+      <h1 class="section-heading">9. Open Questions</h1>
+      <div class="section-divider"></div>
+      <ul>
+        <li>Should risk scores be normalized within peer group or kept as absolute values?</li>
+        <li>How do we handle multi-language filings for international bank expansion?</li>
+        <li>What is the right model for expert concordance validation — internal analysts or third-party?</li>
+        <li>Should we offer a "raw Claude reasoning" view for power users (researchers)?</li>
+        <li>Pricing model: per-seat SaaS vs. per-API-call for enterprise?</li>
+      </ul>
+
+      <div class="callout" style="margin-top:2rem;">
+        These questions will be resolved in the v2.1 planning cycle following beta user interviews (target: 20 analyst sessions in Q2 2025).
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <!-- FOOTER -->
+  <div class="page-footer">
+    <div class="brand">FinSignal</div>
+    <div class="note">// PRD v2.0 — April 2025 — CONFIDENTIAL — Not financial advice</div>
+    <div style="font-size:0.62rem;color:#223">For internal use only.</div>
+  </div>
+
+</div><!-- /page -->
+
+</body>
+</html>
